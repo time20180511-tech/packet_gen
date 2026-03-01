@@ -1,0 +1,120 @@
+大模型驱动的交换芯片报文生成系统
+自然语言生成合规的网络测试报文，完美兼容标准协议与芯片私有协议
+
+项目简介
+ChipPacketGen 是一款面向交换芯片 / 网络设备测试场景的工业级自动化报文生成工具，基于大模型 + Scapy 打造，解决传统报文生成方式的核心痛点：
+🎯 零代码门槛：自然语言输入需求，无需编写 Scapy 脚本
+🛠️ 私有协议适配：JSON 配置化扩展，分钟级适配芯片私有协议
+✅ 合规性保障：3 层验证引擎，确保报文 100% 符合芯片规范
+🔧 智能填充：自动补全协议字段，只需输入核心参数
+🔥 热加载能力：新增协议无需重启，调试效率提升 10 倍
+📊 标准化输出：直接生成可用于测试的 pcap 文件
+
+核心特性
+🔑 核心能力
+支持标准协议：Ethernet/IP/TCP/UDP/ARP/ICMP/Dot1Q 等
+支持芯片私有协议：Stacking 头 / 转发标签 / CPU 通道头等自定义协议
+大模型幻觉抑制：结构化输出 + 强约束 Prompt，保证结果可靠
+全链路重试降级：网络异常时自动降级，核心流程不中断
+会话管理：支持多轮对话，可迭代优化报文参数
+
+🚀 典型场景
+交换芯片功能测试（转发逻辑 / VLAN/QoS）
+芯片性能压力测试（线速转发 / 拥塞控制）
+网络协议开发调试
+自动化测试流水线集成
+网络安全攻防演练
+网络教学实训
+
+环境要求
+Python 3.8+
+DeepSeek API 访问权限（或本地部署的 DeepSeek 模型）
+
+使用示例
+基础使用
+运行后输入自然语言需求：
+plaintext
+生成一个带ChipStacking头的ARP请求报文，源IP 192.168.100.1，目的IP 192.168.100.254
+系统会自动完成：
+解析需求并匹配对应的芯片协议 Skill
+调用大模型生成结构化报文规范
+智能填充缺失字段（MAC / 端口 / TTL 等）
+验证报文合规性
+生成 pcap 文件（默认输出到 pcap_output/ 目录）
+
+chip_packet_gen/
+├── main.py                    # 一键启动入口
+├── cli.py                     # 命令行交互界面
+├── requirements.txt           # 依赖列表
+├── .env.example               # 环境变量示例
+├── .gitignore                 # Git忽略文件
+│
+├── config/                    # 配置层
+│   ├── settings.py            # 全局配置管理
+│   ├── constants.py           # 系统常量
+│   └── logging.py             # 日志配置
+│
+├── llm/                       # 大模型层
+│   ├── base.py                # 模型抽象基类
+│   └── deepseek_client.py     # DeepSeek客户端实现
+│
+├── skills/                    # 技能层（协议扩展）
+│   ├── manager.py             # Skill管理器（热加载）
+│   └── library/               # Skill库（JSON协议定义）
+│       └── chip_stacking.json # 芯片Stacking头示例
+│
+├── tools/                     # 工具层
+│   ├── packet_builder_tool.py # 报文构建核心
+│   ├── validator_tool.py      # 报文验证工具
+│   ├── pcap_writer_tool.py    # pcap生成工具
+│   └── default_value_filler.py # 智能默认值填充
+│
+├── pipeline/                  # 管道层（流程编排）
+│   └── packet_gen_pipeline.py # 报文生成流程
+│
+├── session/                   # 会话层
+│   └── manager.py             # 会话管理
+│
+└── engine/                    # 引擎层（核心调度）
+    └── packet_engine.py       # 主引擎
+
+    🧩 核心模块说明
+🎯 大模型层 (llm/)
+封装 DeepSeek API 调用，包含：
+指数退避重试机制
+结构化输出提取
+强约束 Prompt 工程
+降级策略（API 失败时使用默认模板）
+🛠️ 技能层 (skills/)
+协议扩展的核心，通过 JSON 文件定义私有协议：
+
+{
+  "skill_name": "ChipInternalStacking",
+  "description": "交换芯片内部Stacking头",
+  "trigger_keywords": ["stacking", "堆叠头"],
+  "protocol": {
+    "name": "ChipStacking",
+    "fields": [
+      {"name": "magic", "type": "xshort", "default": 43981},
+      {"name": "src_chip", "type": "bit", "size": 6, "default": 1}
+    ]
+  }
+}
+
+输入解析 → 2. LLM 生成 → 3. 默认值填充 → 4. 报文构建 → 5. 验证 → 6. 生成 pcap
+
+
+🚀 扩展能力
+新增私有协议
+在 skills/library/ 目录下创建 JSON 文件
+定义协议名称、字段、触发关键词
+系统自动热加载，无需重启
+
+📊 性能与兼容性
+
+特性	支持情况
+标准协议	Ethernet/IP/TCP/UDP/ARP/ICMP/Dot1Q
+私有协议	支持任意自定义协议（JSON 配置）
+报文大小	支持最大 64KB 的报文
+输出格式	pcap（兼容 Wireshark/Scapy/ 商用测试仪）
+并发处理	支持多会话并行

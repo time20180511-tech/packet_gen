@@ -1,0 +1,28 @@
+{
+    "skill_name": "ChipInternalStacking",
+    "description": "交换芯片内部Stacking头",
+    "trigger_keywords": ["stacking", "内部头", "芯片间", "堆叠头", "chip header"],
+    "version": "2.0.0",
+    "is_combo": false,
+    "protocol": {
+        "name": "ChipStacking",
+        "bind_to": "Ether",
+        "fields": [
+            {"name": "magic", "type": "xshort", "default": 43981},
+            {"name": "version", "type": "bit", "size": 4, "default": 1},
+            {"name": "src_chip", "type": "bit", "size": 6, "default": 1},
+            {"name": "dst_chip", "type": "bit", "size": 6, "default": 2},
+            {"name": "src_port", "type": "bit", "size": 8, "default": 24},
+            {"name": "inner_vlan", "type": "bit", "size": 12, "default": 100}
+        ]
+    },
+    "validation_rules": {
+        "ChipStacking": {
+            "magic": {"fixed": 43981},
+            "src_chip": {"min": 0, "max": 63},
+            "dst_chip": {"min": 0, "max": 63},
+            "inner_vlan": {"min": 1, "max": 4094}
+        }
+    },
+    "default_hint": "Stacking头插在Ethernet之后，Dot1Q之前"
+}
